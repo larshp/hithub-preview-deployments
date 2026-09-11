@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>HitHub preview</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 system-ui, sans-serif; color: #e6edf3; background: #0d1117; }
+      main { max-width: 34rem; padding: 2rem; }
+      h1 { margin: 0 0 .5rem; font-size: 1.4rem; }
+      p { margin: 0 0 .75rem; color: #9198a1; }
+      a { color: #4493f8; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="heading">Opening the preview</h1>
+      <p id="detail">One moment.</p>
+    </main>
+    <script>
+      // A preview URL is a real URL inside the application, and the service
+      // worker that answers it only exists once the preview has been opened
+      // once in this browser. Remember where the visitor wanted to go, send
+      // them to the preview directory, and let its page install the worker and
+      // continue.
+      (() => {
+        const match = location.pathname.match(/^(.*?\/(?:pr-\d+|main|preview)\/)(.+)$/);
+        if (match === null) {
+          document.querySelector("#heading").textContent = "Not found";
+          document.querySelector("#detail").innerHTML =
+            'There is no preview at this address. <a href="/">See the '
+            + 'deployed previews</a>.';
+          return;
+        }
+        try {
+          sessionStorage.setItem("hithub-preview-target",
+            location.pathname + location.search + location.hash);
+        } catch (_error) {
+          // Without storage the visitor lands on the preview start page
+          // instead of the page they asked for.
+        }
+        location.replace(match[1]);
+      })();
+    </script>
+  </body>
+</html>
